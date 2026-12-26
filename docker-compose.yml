@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: db
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=nxr
+      - POSTGRES_PASSWORD=secret
+      - POSTGRES_DB=gamedb
+    ports:
+      - '5431:5432'
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+
+volumes:
+  pg_data:
