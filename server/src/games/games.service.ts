@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Game } from './entities/game.entity.js';
 import { Repository } from 'typeorm';
+import { CreateGameDto } from './games.dto.js';
 
 @Injectable()
 export class GamesService {
@@ -16,5 +17,17 @@ export class GamesService {
 
   readOne(id: number) {
     return this.gamesRepo.findOneBy({ id });
+  }
+
+  async create(dto: CreateGameDto) {
+    const game = new Game();
+    game.name = dto.name;
+    return this.gamesRepo.save(game);
+  }
+
+  async delete(id: number) {
+    const game = await this.gamesRepo.findOneBy({ id });
+    if (!game) return null;
+    return this.gamesRepo.remove(game);
   }
 }
