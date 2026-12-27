@@ -1,4 +1,6 @@
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import { Column, Entity, OneToMany, PrimaryGeneratedColumn } from 'typeorm';
+import type { Relation } from 'typeorm';
+import { Screenshot } from './screenshot.entity.js';
 
 @Entity()
 export class Game {
@@ -7,4 +9,7 @@ export class Game {
 
   @Column()
   name!: string;
+
+  @OneToMany(() => Screenshot, (screenshot) => screenshot.game)
+  screenshots: Relation<Screenshot[]>;
 }

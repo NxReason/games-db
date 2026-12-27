@@ -12,7 +12,11 @@ export class GamesService {
   ) {}
 
   readAll() {
-    return this.gamesRepo.find();
+    return this.gamesRepo.find({
+      relations: {
+        screenshots: true,
+      },
+    });
   }
 
   readOne(id: number) {

@@ -7,7 +7,11 @@
   let game = $derived(
     globalStore.games.find(game => game.id! === parseInt(params.id)),
   );
+  $inspect(game);
 
+  /*
+   * Game edit
+   */
   let isNameChange = $state(false);
   // svelte-ignore state_referenced_locally
   let oldName = $state(game ? game.name : '');
@@ -39,6 +43,36 @@
   function cancelNameChange() {
     isNameChange = false;
   }
+
+  /*
+   * Recording
+   */
+  type RecordingState = 'running' | 'idle' | 'switching';
+  let recState: RecordingState = $state('idle');
+
+  async function toggleRecording() {
+    const prevState = recState;
+    const endpoint = prevState === 'idle' ? 'start' : 'stop';
+    recState = 'switching';
+
+    const res = await fetch(
+      `http://localhost:3000/games/${game?.id}/recording/${endpoint}`,
+    );
+    if (res.ok) {
+      recState = prevState === 'idle' ? 'running' : 'idle';
+    } else {
+      recState = prevState;
+      console.error(res.status);
+    }
+  }
+
+  let recordBtnMessage = $derived(
+    recState === 'idle'
+      ? 'Start recording'
+      : recState === 'running'
+        ? 'Stop recording'
+        : '...',
+  );
 </script>
 
 <a href="/games" class="btn-back"> &lt Return to games list </a>
@@ -59,6 +93,26 @@
   <p>Can't find a game with id {params.id}</p>
 {/if}
 
+<button
+  class="btn btn-rec"
+  disabled={recState === 'switching'}
+  onclick={toggleRecording}
+>
+  {recordBtnMessage}
+</button>
+
+{#if game}
+  <div class="gallery">
+    {#each game.screenshots as screenshot}
+      <img
+        src={`http://localhost:3000/uploads/screenshots/${screenshot.filename}`}
+        alt="Game screenshot"
+        class="screenshot"
+      />
+    {/each}
+  </div>
+{/if}
+
 <style>
   .btn-back {
     border-bottom: 2px solid transparent;
@@ -66,5 +120,21 @@
   }
   .btn-back:hover {
     border-bottom-color: var(--primary);
+  }
+
+  .btn-rec {
+    width: 150px;
+  }
+
+  .gallery {
+    padding: 16px 0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+  .screenshot {
+    width: 100%;
+    max-height: 200px;
+    object-fit: contain;
   }
 </style>
