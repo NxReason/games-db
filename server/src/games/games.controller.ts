@@ -1,6 +1,14 @@
-import { Body, Controller, Delete, Get, Param, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Post,
+  Put,
+} from '@nestjs/common';
 import { GamesService } from './games.service.js';
-import { CreateGameDto } from './games.dto.js';
+import { CreateGameDto, UpdateGameDto } from './games.dto.js';
 
 @Controller('/games')
 export class GamesController {
@@ -17,8 +25,14 @@ export class GamesController {
   }
 
   @Post()
-  create(@Body() createGameDto: CreateGameDto) {
-    return this.gamesService.create(createGameDto);
+  create(@Body() dto: CreateGameDto) {
+    return this.gamesService.create(dto);
+  }
+
+  @Put()
+  update(@Body() dto: UpdateGameDto) {
+    console.log(dto);
+    return this.gamesService.update(dto);
   }
 
   @Delete(':id')

@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Game } from './entities/game.entity.js';
 import { Repository } from 'typeorm';
-import { CreateGameDto } from './games.dto.js';
+import { CreateGameDto, UpdateGameDto } from './games.dto.js';
 
 @Injectable()
 export class GamesService {
@@ -20,8 +20,19 @@ export class GamesService {
   }
 
   async create(dto: CreateGameDto) {
-    const game = new Game();
-    game.name = dto.name;
+    // const game = new Game();
+    // game.name = dto.name;
+    const game = this.gamesRepo.create(dto);
+    return this.gamesRepo.save(game);
+  }
+
+  async update(dto: UpdateGameDto) {
+    const game = await this.gamesRepo.preload({
+      ...dto,
+    });
+
+    if (!game) return null;
+
     return this.gamesRepo.save(game);
   }
 
