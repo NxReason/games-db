@@ -5,10 +5,11 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { Game } from './entities/game.entity.js';
 import { RecordingService } from './recording.service.js';
 import { Screenshot } from './entities/screenshot.entity.js';
+import { RecordingGateway } from './recording.gateway.js';
 
 @Module({
   imports: [TypeOrmModule.forFeature([Game, Screenshot])],
   controllers: [GamesController],
-  providers: [GamesService, RecordingService],
+  providers: [GamesService, RecordingService, RecordingGateway],
 })
 export class GamesModule {}

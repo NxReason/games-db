@@ -1,4 +1,4 @@
-import type { Game } from './games/Game.interface';
+import type { Game, Screenshot } from './games/Game.interface';
 
 class GlobalStore {
   games: Game[] = $state([]);
@@ -20,6 +20,18 @@ class GlobalStore {
 
   removeGame(id: number) {
     this.games = this.games.filter(game => game.id !== id);
+  }
+
+  // Screenshots
+  addScreenshot(game: Game, screenshot: Screenshot) {
+    const targetGame = this.games.find(g => g.id === game.id);
+
+    if (!targetGame) {
+      console.error('UPDATE ERROR: no game with id ' + game.id);
+      return;
+    }
+
+    targetGame.screenshots.push(screenshot);
   }
 }
 

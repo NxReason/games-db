@@ -6,6 +6,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Screenshot } from './entities/screenshot.entity.js';
 import { Repository } from 'typeorm';
 import type { Game } from './entities/game.entity.js';
+import { RecordingGateway } from './recording.gateway.js';
 
 @Injectable()
 export class RecordingService {
@@ -15,6 +16,7 @@ export class RecordingService {
   constructor(
     @InjectRepository(Screenshot)
     private readonly screenshotRepo: Repository<Screenshot>,
+    private readonly recordingGateway: RecordingGateway,
   ) {}
 
   start(gameId: number) {
@@ -64,13 +66,15 @@ export class RecordingService {
   private async saveScreenshot(filename: string) {
     if (this.gameId === null) return;
 
+    const gameId = this.gameId;
+
     const screenshot = this.screenshotRepo.create({
       filename,
-      game: { id: this.gameId } as Game,
+      game: { id: gameId } as Game,
     });
 
-    await this.screenshotRepo.save(screenshot);
+    const savedScreenshot = await this.screenshotRepo.save(screenshot);
 
-    console.log('Screenshot saved: ', screenshot.id);
+    this.recordingGateway.notifyScreenshot(gameId, savedScreenshot);
   }
 }

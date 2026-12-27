@@ -1,13 +1,34 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { globalStore } from '../../GlobalStore.svelte';
   import type { PageProps } from './$types';
-  const { data, params }: PageProps = $props();
+  import { io } from 'socket.io-client';
+  const { params }: PageProps = $props();
 
   // svelte-ignore state_referenced_locally
   let game = $derived(
     globalStore.games.find(game => game.id! === parseInt(params.id)),
   );
-  $inspect(game);
+
+  onMount(() => {
+    const socket = io('http://localhost:3000');
+
+    socket.on('connect', () => {
+      if (!game) return;
+
+      socket.emit('game.join', game.id);
+    });
+
+    socket.on('screenshot.created', screenshot => {
+      if (!game) return;
+
+      globalStore.addScreenshot(game, screenshot);
+    });
+
+    return () => {
+      socket.disconnect();
+    };
+  });
 
   /*
    * Game edit
